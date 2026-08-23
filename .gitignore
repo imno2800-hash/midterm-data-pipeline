@@ -1,0 +1,40 @@
+# Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Data files
+data/*.csv
+data/**/*.csv
+data/*.csv.gz
+data/**/*.csv.gz
+data/*.parquet
+data/**/*.parquet
+
+# Reports
+reports/results.json
+
+# Keep screenshots folder but ignore generated screenshots
+reports/screenshots/*
+!reports/screenshots/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
