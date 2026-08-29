@@ -1,387 +1,76 @@
+"""اتصال، فهارس، Validators، Watermark، وكتابة Upsert آمنة."""
 from __future__ import annotations
+import time
+from pymongo import MongoClient, UpdateOne
+from config import settings
 
-from pymongo import MongoClient
-from pymongo.collection import Collection
-from pymongo.database import Database
+def _now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
-from config.settings import (
-    MONGODB_DATABASE,
-    MONGODB_QUARANTINE_COLLECTION,
-    MONGODB_RAW_COLLECTION,
-    MONGODB_URI,
-    MONGODB_VALIDATED_COLLECTION,
-)
+def get_mongo_client(): return MongoClient(settings.MONGODB_URI)
+def get_database(client): return client[settings.MONGODB_DATABASE]
 
-
-def get_mongo_client() -> MongoClient:
-    """
-    Create and return a MongoDB client.
-    """
-    return MongoClient(
-        MONGODB_URI,
-        serverSelectionTimeoutMS=5000,
-    )
-
-
-def get_database(
-    client: MongoClient,
-) -> Database:
-    """
-    Return the configured MongoDB database.
-    """
-    return client[MONGODB_DATABASE]
-
-
-def get_collections(
-    database: Database,
-) -> dict[str, Collection]:
-    """
-    Return the main project collections.
-    """
-    return {
-        "raw": database[MONGODB_RAW_COLLECTION],
-        "validated": database[MONGODB_VALIDATED_COLLECTION],
-        "quarantine": database[MONGODB_QUARANTINE_COLLECTION],
-        "metadata": database["pipeline_metadata"],
-    }
-
-
-def create_indexes(
-    collections: dict[str, Collection],
-) -> None:
-    """
-    Create MongoDB indexes required by the pipeline.
-
-    order_id is unique in the validated collection because
-    the validated layer represents the current state of each order.
-    """
-
-    collections["validated"].create_index(
-        [("order_id", 1)],
-        unique=True,
-        name="unique_order_id",
-    )
-
-    collections["raw"].create_index(
-        [("id_run", 1)],
-        name="idx_id_run",
-    )
-
-    collections["raw"].create_index(
-        [("record_raw.order_id", 1)],
-        name="idx_raw_order_id",
-    )
-
-    collections["metadata"].create_index(
-        [("run_id", 1)],
-        unique=True,
-        name="unique_run_id",
-    )
-
-    collections["metadata"].create_index(
-        [("created_at", -1)],
-        name="idx_metadata_created_at",
-    )
-
-
-def setup_mongodb() -> dict[str, object]:
-    """
-    Connect to MongoDB, initialize the database,
-    get the required collections, and create indexes.
-
-    Returns a dictionary containing the client,
-    database, and collections.
-    """
-    client = get_mongo_client()
-
-    try:
-        # Force a connection test.
-        client.admin.command("ping")
-
-        database = get_database(client)
-        collections = get_collections(database)
-
-        create_indexes(collections)
-
-        
-
-        return {
-            "client": client,
-            "database": database,
-            "collections": collections,
-        }
-
-    except Exception:
-        client.close()
-        raise
-
-def get_existing_record(
-    collection: Collection,
-    order_id: str,
-) -> dict | None:
-    """
-    Retrieve the current validated record by order_id.
-    """
-    if not order_id:
-        raise ValueError("order_id must not be empty.")
-
-    return collection.find_one(
-        {"order_id": order_id}
-    )
-
-
-def upsert_record(
-    collection: Collection,
-    record: dict,
-):
-    """
-    Insert a new record or update an existing record
-    using order_id as the logical key.
-
-    The actual decision whether the record is INSERT,
-    UPDATE, or UNCHANGED should be made by incremental_loader.py.
-    """
-
-    order_id = record.get("order_id")
-
-    if not order_id:
-        raise ValueError(
-            "Record must contain order_id."
-        )
-
-    result = collection.update_one(
-        {"order_id": order_id},
-        {"$set": record},
-        upsert=True,
-    )
-
-    return result
-
-from src.incremental_loader import (
-    INSERT,
-    UPDATE,
-    UNCHANGED,
-    classify_record,
-)
-
-def apply_record(
-    collection: Collection,
-    record: dict,
-) -> str:
-    """
-    Apply one incremental record to MongoDB.
-
-    The record is classified against the current MongoDB
-    document before any write is performed.
-
-    Returns:
-        INSERT
-        UPDATE
-        UNCHANGED
-    """
-
-    order_id = record.get("order_id")
-
-    if not order_id:
-        raise ValueError(
-            "Record must contain order_id."
-        )
-
-    existing_record = get_existing_record(
-        collection,
-        order_id,
-    )
-
-    classification = classify_record(
-        record,
-        existing_record,
-    )
-
-    if classification == INSERT:
-        collection.insert_one(record)
-
-    elif classification == UPDATE:
-        collection.update_one(
-            {"order_id": order_id},
-            {"$set": record},
-            upsert=False,
-        )
-
-    elif classification == UNCHANGED:
-        pass
-
+def ensure_schema(db):
+    names = db.list_collection_names()
+    validator = {"$jsonSchema": {"bsonType": "object",
+                                 "required": ["order_id", "quality_status"],
+                                 "properties": {"quality_status": {"enum": ["valid", "corrected"]}}}}
+    if settings.VALIDATED_COLLECTION not in names:
+        db.create_collection(settings.VALIDATED_COLLECTION, validator=validator)
     else:
-        raise ValueError(
-            f"Unknown classification: {classification}"
-        )
+        try: db.command("collMod", settings.VALIDATED_COLLECTION, validator=validator)
+        except Exception: pass
+    db[settings.VALIDATED_COLLECTION].create_index("order_id", unique=True)
+    db[settings.QUARANTINE_COLLECTION].create_index("run_id")
+    db[settings.RAW_COLLECTION].create_index("run_id")  # فهرس عادي فقط: لا Validator ولا Unique على raw
 
-    return classification
+def classify_upsert(existing, records):
+    """existing: order_id -> وثيقة حالية. يرجع (inserts, updates, unchanged) بوعي النسخة."""
+    inserts, updates, unchanged = [], [], 0
+    for rec in records:
+        oid = rec.get("order_id")
+        if not oid: continue
+        ex = existing.get(oid)
+        if ex is None:
+            inserts.append(rec); continue
+        iv, ev = rec.get("version"), ex.get("version")
+        if iv is not None and ev is not None:
+            try: newer = int(iv) > int(ev)
+            except (TypeError, ValueError): newer = str(rec.get("updated_at", "")) > str(ex.get("updated_at", ""))
+        else:
+            newer = str(rec.get("updated_at", "")) > str(ex.get("updated_at", ""))
+        if newer: updates.append(rec)
+        else: unchanged += 1
+    return inserts, updates, unchanged
 
-from datetime import datetime, timezone
-from typing import Any
+def bulk_upsert_validated(collection, records):
+    if not records: return 0, 0, 0
+    ids = list({r["order_id"] for r in records if r.get("order_id")})
+    existing = {d["order_id"]: d for d in collection.find(
+        {"order_id": {"$in": ids}}, {"order_id": 1, "version": 1, "updated_at": 1})}
+    inserts, updates, unchanged = classify_upsert(existing, records)
+    if inserts: collection.insert_many(inserts, ordered=False)
+    if updates: collection.bulk_write(
+        [UpdateOne({"order_id": r["order_id"]}, {"$set": r}, upsert=False) for r in updates],
+        ordered=False)
+    return len(inserts), len(updates), unchanged
 
+def save_quarantine_batch(collection, items, run_id, source_file):
+    if not items: return 0
+    docs = [{"run_id": run_id, "source_file": source_file, "ingested_at": _now(),
+             "error_codes": it["error_codes"], "error_details": it["error_details"],
+             "record_raw": it["raw"]} for it in items]
+    collection.insert_many(docs, ordered=False)
+    return len(docs)
 
-METADATA_COLLECTION = "pipeline_metadata"
+def get_watermark(db):
+    d = db[settings.METADATA_COLLECTION].find_one({"_id": "watermark"})
+    return d["value"] if d else None
 
+def save_watermark(db, value, run_id):
+    db[settings.METADATA_COLLECTION].update_one(
+        {"_id": "watermark"},
+        {"$set": {"value": value, "last_run_id": run_id, "updated_at": _now()}},
+        upsert=True)
 
-def save_pipeline_metadata(
-    database: Database,
-    metrics: dict[str, Any],
-) -> None:
-    """
-    Save one completed pipeline run to MongoDB metadata.
-    """
-
-    if not metrics.get("run_id"):
-        raise ValueError(
-            "metrics must contain run_id."
-        )
-
-    metadata_collection = database[
-        METADATA_COLLECTION
-    ]
-
-    document = {
-        **metrics,
-        "created_at": (
-            datetime.now(timezone.utc).isoformat()
-        ),
-    }
-
-    metadata_collection.insert_one(
-        document
-    )
-
-
-def get_latest_successful_metadata(
-    database: Database,
-) -> dict[str, Any] | None:
-    """
-    Return the latest successful pipeline run.
-    """
-
-    metadata_collection = database[
-        METADATA_COLLECTION
-    ]
-
-    return metadata_collection.find_one(
-        {"status": "SUCCESS"},
-        sort=[
-            ("created_at", -1)
-        ],
-    )
-
-
-def save_watermark(
-    database: Database,
-    watermark: tuple[int, datetime] | None,
-) -> None:
-    """
-    Persist the latest pipeline watermark.
-    """
-
-    if watermark is None:
-        return
-
-    version, updated_at = watermark
-
-    metadata_collection = database[
-        METADATA_COLLECTION
-    ]
-
-    metadata_collection.update_one(
-        {
-            "_metadata_type": "watermark"
-        },
-        {
-            "$set": {
-                "_metadata_type": "watermark",
-                "version": version,
-                "updated_at": updated_at.isoformat(),
-                "saved_at": (
-                    datetime.now(
-                        timezone.utc
-                    ).isoformat()
-                ),
-            }
-        },
-        upsert=True,
-    )
-
-
-def get_watermark(
-    database: Database,
-) -> tuple[int, datetime] | None:
-    """
-    Retrieve the latest persisted watermark.
-    """
-
-    metadata_collection = database[
-        METADATA_COLLECTION
-    ]
-
-    document = metadata_collection.find_one(
-        {
-            "_metadata_type": "watermark"
-        }
-    )
-
-    if document is None:
-        return None
-
-    version = document.get("version")
-    updated_at = document.get("updated_at")
-
-    if version is None or updated_at is None:
-        return None
-
-    return (
-        int(version),
-        datetime.fromisoformat(
-            updated_at
-        ),
-    )
-
-def check_mongodb_connection() -> bool:
-    """
-    Check whether MongoDB is reachable.
-    """
-    client = get_mongo_client()
-
-    try:
-        client.admin.command("ping")
-        return True
-    except Exception:
-        return False
-    finally:
-        client.close()
-
-
-if __name__ == "__main__":
-    client = get_mongo_client()
-
-    try:
-        client.admin.command("ping")
-
-        database = get_database(client)
-        collections = get_collections(database)
-
-        create_indexes(collections)
-
-        print("=" * 60)
-        print("MongoDB SETUP")
-        print("=" * 60)
-        print(f"Database: {MONGODB_DATABASE}")
-        print()
-        print("Collections:")
-
-        for name, collection in collections.items():
-            print(f"  {name:<12} -> {collection.name}")
-
-        print()
-        print("MongoDB connection: OK")
-        print("Indexes: OK")
-        print("=" * 60)
-
-    finally:
-        client.close()
+def save_pipeline_metadata(db, result):
+    db[settings.METADATA_COLLECTION].insert_one({"type": "run", "saved_at": _now(), **result})
