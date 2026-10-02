@@ -24,3 +24,8 @@ SPARK_DEFAULT_PARALLELISM = int(os.getenv("SPARK_DEFAULT_PARALLELISM", "8"))
 MONGODB_SPARK_CONNECTOR = "org.mongodb.spark:mongo-spark-connector_2.12:10.4.1"
 
 INPUT_FILE_PATH = DATA_DIR / os.getenv("INPUT_FILE_NAME", "orders_huge_mixed_quality.csv")
+
+
+# ---------------- API Settings ----------------
+API_HOST = os.getenv("API_HOST", "0.0.0.0")
+API_PORT = int(os.getenv("API_PORT", "8000"))

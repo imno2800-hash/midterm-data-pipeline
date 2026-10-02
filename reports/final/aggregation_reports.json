@@ -1,0 +1,499 @@
+{
+  "generated_at": "2026-10-02T11:33:04.535935",
+  "reports": {
+    "best_customers": {
+      "name": "best_customers",
+      "description": "أفضل 20 عميلاً من حيث إجمالي الإنفاق",
+      "count": 20,
+      "results": [
+        {
+          "_id": "عميل-10661058",
+          "customer_name": "أحمد محمد",
+          "customer_email": "user212271@example.com",
+          "total_spent": 2887000.0,
+          "order_count": 2,
+          "avg_order_value": 1443500.0,
+          "first_order": "2025-04-10T15:06:00",
+          "last_order": "2025-04-10T15:06:00"
+        },
+        {
+          "_id": "عميل-3315076",
+          "customer_name": "هدى سالم",
+          "customer_email": "user712658@example.com",
+          "total_spent": 2491000.0,
+          "order_count": 2,
+          "avg_order_value": 1245500.0,
+          "first_order": "2025-01-28T22:58:00",
+          "last_order": "2025-01-28T22:58:00"
+        },
+        {
+          "_id": "عميل-21112109",
+          "customer_name": "هدى سالم",
+          "customer_email": "user500681@example.com",
+          "total_spent": 2403000.0,
+          "order_count": 2,
+          "avg_order_value": 1201500.0,
+          "first_order": "2025-03-14T00:27:00",
+          "last_order": "2025-03-14T00:27:00"
+        },
+        {
+          "_id": "عميل-20714273",
+          "customer_name": "هدى سالم",
+          "customer_email": "user272461@example.com",
+          "total_spent": 2328500.0,
+          "order_count": 1,
+          "avg_order_value": 2328500.0,
+          "first_order": "2025-01-08T20:18:00",
+          "last_order": "2025-01-08T20:18:00"
+        },
+        {
+          "_id": "عميل-9181955",
+          "customer_name": "يوسف طارق",
+          "customer_email": "user901470@example.com",
+          "total_spent": 2300000.0,
+          "order_count": 1,
+          "avg_order_value": 2300000.0,
+          "first_order": "2025-01-15T23:05:00",
+          "last_order": "2025-01-15T23:05:00"
+        },
+        {
+          "_id": "عميل-10997681",
+          "customer_name": "محمد علي",
+          "customer_email": "user310999@example.com",
+          "total_spent": 2294000.0,
+          "order_count": 1,
+          "avg_order_value": 2294000.0,
+          "first_order": "2025-02-28T18:58:00",
+          "last_order": "2025-02-28T18:58:00"
+        },
+        {
+          "_id": "عميل-29521677",
+          "customer_name": "محمد علي",
+          "customer_email": "user762222@example.com",
+          "total_spent": 2290500.0,
+          "order_count": 1,
+          "avg_order_value": 2290500.0,
+          "first_order": "2025-04-06T23:19:00",
+          "last_order": "2025-04-06T23:19:00"
+        },
+        {
+          "_id": "عميل-15725023",
+          "customer_name": "خالد سالم",
+          "customer_email": "user262991@example.com",
+          "total_spent": 2289500.0,
+          "order_count": 1,
+          "avg_order_value": 2289500.0,
+          "first_order": "2025-03-19T06:10:00",
+          "last_order": "2025-03-19T06:10:00"
+        },
+        {
+          "_id": "عميل-23250999",
+          "customer_name": "ريم عادل",
+          "customer_email": "user513384@example.com",
+          "total_spent": 2282000.0,
+          "order_count": 1,
+          "avg_order_value": 2282000.0,
+          "first_order": "2025-03-24T12:50:00",
+          "last_order": "2025-03-24T12:50:00"
+        },
+        {
+          "_id": "عميل-26369928",
+          "customer_name": "خالد سالم",
+          "customer_email": "user785940@example.com",
+          "total_spent": 2279000.0,
+          "order_count": 1,
+          "avg_order_value": 2279000.0,
+          "first_order": "2025-03-19T15:44:00",
+          "last_order": "2025-03-19T15:44:00"
+        },
+        {
+          "_id": "عميل-28866890",
+          "customer_name": "يوسف طارق",
+          "customer_email": "user890194@example.com",
+          "total_spent": 2277500.0,
+          "order_count": 1,
+          "avg_order_value": 2277500.0,
+          "first_order": "2025-01-26T03:40:00",
+          "last_order": "2025-01-26T03:40:00"
+        },
+        {
+          "_id": "عميل-4884497",
+          "customer_name": "علي حسين",
+          "customer_email": "user291110@example.com",
+          "total_spent": 2273000.0,
+          "order_count": 1,
+          "avg_order_value": 2273000.0,
+          "first_order": "2025-02-27T07:33:00",
+          "last_order": "2025-02-27T07:33:00"
+        },
+        {
+          "_id": "عميل-21707399",
+          "customer_name": "هدى سالم",
+          "customer_email": "user979493@example.com",
+          "total_spent": 2273000.0,
+          "order_count": 1,
+          "avg_order_value": 2273000.0,
+          "first_order": "2025-04-20T04:15:00",
+          "last_order": "2025-04-20T04:15:00"
+        },
+        {
+          "_id": "عميل-17722262",
+          "customer_name": "أروى محمد",
+          "customer_email": "user950593@example.com",
+          "total_spent": 2270000.0,
+          "order_count": 1,
+          "avg_order_value": 2270000.0,
+          "first_order": "2025-02-14T02:14:00",
+          "last_order": "2025-02-14T02:14:00"
+        },
+        {
+          "_id": "عميل-4034771",
+          "customer_name": "محمد علي",
+          "customer_email": "user506381@example.com",
+          "total_spent": 2264000.0,
+          "order_count": 1,
+          "avg_order_value": 2264000.0,
+          "first_order": "2025-03-04T00:32:00",
+          "last_order": "2025-03-04T00:32:00"
+        },
+        {
+          "_id": "عميل-2891959",
+          "customer_name": "فاطمة أحمد",
+          "customer_email": "user597251@example.com",
+          "total_spent": 2262500.0,
+          "order_count": 1,
+          "avg_order_value": 2262500.0,
+          "first_order": "2025-02-15T18:12:00",
+          "last_order": "2025-02-15T18:12:00"
+        },
+        {
+          "_id": "عميل-15223884",
+          "customer_name": "فاطمة أحمد",
+          "customer_email": "user498131@example.com",
+          "total_spent": 2261000.0,
+          "order_count": 1,
+          "avg_order_value": 2261000.0,
+          "first_order": "2025-04-02T17:49:00",
+          "last_order": "2025-04-02T17:49:00"
+        },
+        {
+          "_id": "عميل-24380950",
+          "customer_name": "علي حسين",
+          "customer_email": "user71021@example.com",
+          "total_spent": 2259500.0,
+          "order_count": 1,
+          "avg_order_value": 2259500.0,
+          "first_order": "2025-02-01T14:43:00",
+          "last_order": "2025-02-01T14:43:00"
+        },
+        {
+          "_id": "عميل-4283463",
+          "customer_name": "ريم عادل",
+          "customer_email": "user783906@example.com",
+          "total_spent": 2258000.0,
+          "order_count": 2,
+          "avg_order_value": 1129000.0,
+          "first_order": "2025-02-19T12:20:00",
+          "last_order": "2025-02-19T12:20:00"
+        },
+        {
+          "_id": "عميل-13416057",
+          "customer_name": "أروى محمد",
+          "customer_email": "user443586@example.com",
+          "total_spent": 2255000.0,
+          "order_count": 1,
+          "avg_order_value": 2255000.0,
+          "first_order": "2025-02-15T01:17:00",
+          "last_order": "2025-02-15T01:17:00"
+        }
+      ]
+    },
+    "sales_by_city": {
+      "name": "sales_by_city",
+      "description": "المبيعات حسب المدينة (أعلى 30 مدينة)",
+      "count": 10,
+      "results": [
+        {
+          "_id": "تعز",
+          "total_sales": 708334032500.0,
+          "order_count": 2717156,
+          "unique_customers_count": 2717100,
+          "avg_order_value": 260689.4975849749
+        },
+        {
+          "_id": "صنعاء",
+          "total_sales": 708139971500.0,
+          "order_count": 2719218,
+          "unique_customers_count": 2719177,
+          "avg_order_value": 260420.44863633587
+        },
+        {
+          "_id": "لحج",
+          "total_sales": 707917681500.0,
+          "order_count": 2719189,
+          "unique_customers_count": 2719148,
+          "avg_order_value": 260341.47736696494
+        },
+        {
+          "_id": "إب",
+          "total_sales": 707587601000.0,
+          "order_count": 2717107,
+          "unique_customers_count": 2717058,
+          "avg_order_value": 260419.48329602036
+        },
+        {
+          "_id": "حجة",
+          "total_sales": 707402418500.0,
+          "order_count": 2713549,
+          "unique_customers_count": 2713491,
+          "avg_order_value": 260692.70114525294
+        },
+        {
+          "_id": "المكلا",
+          "total_sales": 707346800000.0,
+          "order_count": 2717214,
+          "unique_customers_count": 2717166,
+          "avg_order_value": 260320.60779901766
+        },
+        {
+          "_id": "الحديدة",
+          "total_sales": 707327791500.0,
+          "order_count": 2716967,
+          "unique_customers_count": 2716923,
+          "avg_order_value": 260337.27737583857
+        },
+        {
+          "_id": "عدن",
+          "total_sales": 707195475500.0,
+          "order_count": 2717767,
+          "unique_customers_count": 2717727,
+          "avg_order_value": 260211.95911938
+        },
+        {
+          "_id": "عمران",
+          "total_sales": 707171013500.0,
+          "order_count": 2716968,
+          "unique_customers_count": 2716929,
+          "avg_order_value": 260279.47826400606
+        },
+        {
+          "_id": "ذمار",
+          "total_sales": 706909495000.0,
+          "order_count": 2714809,
+          "unique_customers_count": 2714766,
+          "avg_order_value": 260390.13978515615
+        }
+      ]
+    },
+    "sales_by_period": {
+      "name": "sales_by_period",
+      "description": "المبيعات الشهرية (جميع الأشهر المتاحة)",
+      "count": 5,
+      "results": [
+        {
+          "_id": "2025-01",
+          "total_sales": 1804691052000.0,
+          "order_count": 6933629,
+          "unique_customers_count": 6933513,
+          "avg_order_value": 260280.87917596975
+        },
+        {
+          "_id": "2025-02",
+          "total_sales": 1653487028500.0,
+          "order_count": 6344407,
+          "unique_customers_count": 6344304,
+          "avg_order_value": 260621.20990976776
+        },
+        {
+          "_id": "2025-03",
+          "total_sales": 1826684066000.0,
+          "order_count": 7015852,
+          "unique_customers_count": 7015737,
+          "avg_order_value": 260365.25086333064
+        },
+        {
+          "_id": "2025-04",
+          "total_sales": 1768336284000.0,
+          "order_count": 6790899,
+          "unique_customers_count": 6790777,
+          "avg_order_value": 260397.96557127414
+        },
+        {
+          "_id": "2025-05",
+          "total_sales": 22133850000.0,
+          "order_count": 85157,
+          "unique_customers_count": 85154,
+          "avg_order_value": 259918.15117958596
+        }
+      ]
+    },
+    "top_products": {
+      "name": "top_products",
+      "description": "أفضل 20 منتجاً من حيث الإيرادات",
+      "count": 12,
+      "results": [
+        {
+          "total_quantity_sold": 18041403,
+          "total_revenue": 3968923432500.0,
+          "orders_containing": 9020294,
+          "avg_unit_price": 219990.15275998766,
+          "sku": "SKU-1010",
+          "product_name": "هاتف سامسونج A54"
+        },
+        {
+          "total_quantity_sold": 18044691,
+          "total_revenue": 1984804731000.0,
+          "orders_containing": 9022558,
+          "avg_unit_price": 109997.39768921408,
+          "sku": "SKU-1007",
+          "product_name": "قرص SSD محمول"
+        },
+        {
+          "total_quantity_sold": 18034006,
+          "total_revenue": 513993668500.0,
+          "orders_containing": 9020631,
+          "avg_unit_price": 28499.41190366838,
+          "sku": "SKU-1005",
+          "product_name": "سماعات رأس"
+        },
+        {
+          "total_quantity_sold": 18049594,
+          "total_revenue": 180520185000.0,
+          "orders_containing": 9025069,
+          "avg_unit_price": 10000.863428301767,
+          "sku": "SKU-1008",
+          "product_name": "محول HDMI"
+        },
+        {
+          "total_quantity_sold": 18035061,
+          "total_revenue": 162308249500.0,
+          "orders_containing": 9017492,
+          "avg_unit_price": 8999.740559792013,
+          "sku": "SKU-1002",
+          "product_name": "فأرة لاسلكية"
+        },
+        {
+          "total_quantity_sold": 18054219,
+          "total_revenue": 144433284500.0,
+          "orders_containing": 9024608,
+          "avg_unit_price": 8000.074407664023,
+          "sku": "SKU-1009",
+          "product_name": "شاحن سريع"
+        },
+        {
+          "total_quantity_sold": 69097,
+          "total_revenue": 15189479500.0,
+          "orders_containing": 34616,
+          "avg_unit_price": 219874.78333718513,
+          "sku": "",
+          "product_name": "هاتف سامسونج A54"
+        },
+        {
+          "total_quantity_sold": 69961,
+          "total_revenue": 7695072500.0,
+          "orders_containing": 34879,
+          "avg_unit_price": 109973.95280828005,
+          "sku": "",
+          "product_name": "قرص SSD محمول"
+        },
+        {
+          "total_quantity_sold": 69577,
+          "total_revenue": 1978686000.0,
+          "orders_containing": 34797,
+          "avg_unit_price": 28433.112049889358,
+          "sku": "",
+          "product_name": "سماعات رأس"
+        },
+        {
+          "total_quantity_sold": 69068,
+          "total_revenue": 690092500.0,
+          "orders_containing": 34453,
+          "avg_unit_price": 9980.799930339883,
+          "sku": "",
+          "product_name": "محول HDMI"
+        },
+        {
+          "total_quantity_sold": 69584,
+          "total_revenue": 625687500.0,
+          "orders_containing": 34660,
+          "avg_unit_price": 8992.022504327755,
+          "sku": "",
+          "product_name": "فأرة لاسلكية"
+        },
+        {
+          "total_quantity_sold": 70236,
+          "total_revenue": 562415500.0,
+          "orders_containing": 35162,
+          "avg_unit_price": 8005.474660144474,
+          "sku": "",
+          "product_name": "شاحن سريع"
+        }
+      ]
+    },
+    "requests_distribution": {
+      "name": "requests_distribution",
+      "description": "توزيع الطلبات حسب الحالة وطريقة الدفع وحالة الدفع",
+      "by_status": [
+        {
+          "_id": "قيد الشحن",
+          "count": 4495790,
+          "total_amount": 1169438395500.0
+        },
+        {
+          "_id": "ملغي",
+          "count": 4494161,
+          "total_amount": 1170861221000.0
+        },
+        {
+          "_id": "قيد الانتظار",
+          "count": 4493691,
+          "total_amount": 1170693790500.0
+        },
+        {
+          "_id": "مؤكد",
+          "count": 4492985,
+          "total_amount": 1169963819000.0
+        },
+        {
+          "_id": "مرتجع",
+          "count": 4492416,
+          "total_amount": 1170241102000.0
+        },
+        {
+          "_id": "تم التسليم",
+          "count": 4491574,
+          "total_amount": 1169456880500.0
+        },
+        {
+          "_id": "حالة غير معروفة تمامًا",
+          "count": 209327,
+          "total_amount": 54677072000.0
+        }
+      ],
+      "by_payment_method": [
+        {
+          "_id": null,
+          "count": 27169944,
+          "total_amount": 6988790214500.0
+        }
+      ],
+      "by_payment_status": [
+        {
+          "_id": "بانتظار الدفع",
+          "count": 17889320,
+          "total_amount": 4601195539000.0
+        },
+        {
+          "_id": "مدفوع",
+          "count": 9058842,
+          "total_amount": 2329805035500.0
+        },
+        {
+          "_id": "قيد الدفع",
+          "count": 221782,
+          "total_amount": 57789640000.0
+        }
+      ]
+    }
+  }
+}

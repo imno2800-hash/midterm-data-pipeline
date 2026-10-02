@@ -1,0 +1,5 @@
+﻿pyspark>=3.5
+pymongo>=4.6
+fastapi>=0.110
+uvicorn>=0.29
+pytest>=8

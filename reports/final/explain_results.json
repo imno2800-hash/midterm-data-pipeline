@@ -1,0 +1,104 @@
+{
+  "generated_at": "2026-10-02T04:04:17Z",
+  "params": {
+    "city": "لحج",
+    "status": "قيد الانتظار",
+    "customer_id": "عميل-1",
+    "date_from": "2025-01-01T09:00:00",
+    "date_to": "2025-01-31T09:00:00",
+    "amount_threshold": 0.0
+  },
+  "queries": {
+    "orders_by_city": {
+      "description": "طلبات مدينة محددة مرتبة بالأحدث",
+      "index": {
+        "name": "idx_city",
+        "keys": [
+          [
+            "city",
+            1
+          ]
+        ],
+        "reason": "تصفية بالمساواة على المدينة تتكرر في أكثر من استعلام؛ تحوّل COLLSCAN إلى IXSCAN مباشرة."
+      },
+      "before_indexes": {
+        "plan_stage": "COLLSCAN",
+        "executionTimeMillis": 88458,
+        "totalDocsExamined": 27169944,
+        "totalKeysExamined": 0,
+        "nReturned": 100,
+        "wall_seconds": 88.46
+      },
+      "after_indexes": {
+        "plan_stage": "IXSCAN",
+        "executionTimeMillis": 399,
+        "totalDocsExamined": 959,
+        "totalKeysExamined": 959,
+        "nReturned": 100,
+        "wall_seconds": 0.4
+      }
+    },
+    "orders_in_date_range": {
+      "description": "الطلبات ضمن أول 30 يوماً من البيانات (نطاق زمني)",
+      "index": {
+        "name": "idx_order_date",
+        "keys": [
+          [
+            "order_date",
+            1
+          ]
+        ],
+        "reason": "النطاقات الزمنية ($gte/$lt) تحتاج حقلاً مرتباً؛ الفهرس يلغي فرزاً إضافياً عند الترتيب التصاعدي."
+      },
+      "before_indexes": {
+        "plan_stage": "COLLSCAN",
+        "executionTimeMillis": 93026,
+        "totalDocsExamined": 27169944,
+        "totalKeysExamined": 0,
+        "nReturned": 100,
+        "wall_seconds": 93.027
+      },
+      "after_indexes": {
+        "plan_stage": "IXSCAN",
+        "executionTimeMillis": 18,
+        "totalDocsExamined": 100,
+        "totalKeysExamined": 100,
+        "nReturned": 100,
+        "wall_seconds": 0.019
+      }
+    },
+    "city_status_orders": {
+      "description": "طلبات مدينة بحالة محددة — يخدمه الفهرس المركب",
+      "index": {
+        "name": "idx_city_status",
+        "keys": [
+          [
+            "city",
+            1
+          ],
+          [
+            "status",
+            1
+          ]
+        ],
+        "reason": "فهرس مركب (Compound) يغطي حقلَي تصفية بالمساواة معاً؛ MongoDB نادراً ما يدمج فهرسين منفصلين، فالمركب أضمن وأسرع."
+      },
+      "before_indexes": {
+        "plan_stage": "COLLSCAN",
+        "executionTimeMillis": 17,
+        "totalDocsExamined": 6744,
+        "totalKeysExamined": 0,
+        "nReturned": 100,
+        "wall_seconds": 0.018
+      },
+      "after_indexes": {
+        "plan_stage": "IXSCAN",
+        "executionTimeMillis": 1,
+        "totalDocsExamined": 100,
+        "totalKeysExamined": 100,
+        "nReturned": 100,
+        "wall_seconds": 0.002
+      }
+    }
+  }
+}

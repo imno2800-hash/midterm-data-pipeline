@@ -294,3 +294,73 @@ Idempotency لعمليات Upsert (insert / unchanged / update / older-ignored)�
 | الطالب الثاني | قواعد الجودة والاختبارات | commits على `quality_rules.py` و`tests/` |
 | الطالب الثالث | المسار B والتقارير | commits على `incremental_loader.py` و`reports/` |
 مع ملاحظة: كل عضو ملمّ بجميع الأجزاء وقادر على شرحها
+
+---
+
+# الجزء الثاني — إضافات المشروع النهائي 
+
+كل الإضافات فوق المشروع النصفي في نفس المستودع: `src/final/` + `src/api/`.
+لا توجد أي قيم مثبتة في الكود — كل الباراميترات تُستخرج ديناميكياً من البيانات.
+
+## التثبيت والتشغيل السريع
+```powershell
+pip install -r requirements.txt
+```
+
+## 1) الاستعلامات والفهارس + Explain
+- 5 استعلامات تشغيلية: `src/final/queries.py`
+- 4 فهارس (منها Compound واحد): `src/final/indexes.py`
+- تحليل explain قبل/بعد لثلاثة استعلامات مع سبب كل فهرس:
+```powershell
+python -m src.final.explain_analysis
+```
+النتيجة: `reports/final/explain_results.json` — التحوّل COLLSCAN → IXSCAN
+(مثال فعلي: فحص 27M وثيقة/88 ثانية → 959 مفتاحاً/0.4 ثانية).
+
+## 2) تقارير Aggregation (5)
+```powershell
+python -m src.final.aggregations                      # الكل
+python -m src.final.aggregations --name top_products  # تقرير واحد
+```
+التقارير: best_customers، sales_by_city، sales_by_period، top_products،
+requests_distribution — تُحفظ في `reports/final/aggregation_reports.json`.
+
+## 3) العروض المادية (Materialized Views)
+عرضان: `daily_sales_summary` و`top_products_summary`.
+```powershell
+python -m src.final.materialized_views --action full-rebuild  # أول بناء
+python -m src.final.materialized_views --action refresh       # تزايدي فقط
+python -m src.final.materialized_views --action status
+```
+**آلية التحديث التزايدي:** لكل عرض watermark في `mv_metadata`؛ عند refresh
+تُستخرج «المجموعات المتأثرة» فقط (الأيام / SKUs الواردة في بيانات أحدث من
+الـ watermark) ويُعاد حسابها من المصدر ثم upsert — بدون إعادة بناء من الصفر.
+
+## 4) المهام المجدولة
+مهمتان: `refresh_materialized_views` (كل 300ث) و`generate_periodic_report`
+(كل 600ث). كل تنفيذ يُسجَّل في `job_logs`: بداية/نهاية/مدة/حالة/نتيجة/خطأ.
+```powershell
+python -m src.final.scheduled_jobs --run refresh_materialized_views  # يدوي
+python -m src.final.scheduled_jobs --daemon --stop-after 12          # تلقائي
+python -m src.final.scheduled_jobs --logs 5                          # السجلات
+```
+
+## 5) الواجهة الموحدة (FastAPI)
+```powershell
+python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
+```
+Swagger UI: `http://localhost:8000/docs`
+
+| Method | Path | الوظيفة |
+|---|---|---|
+| GET | `/health` | صحة النظام وعدّادات المجموعات |
+| POST | `/ingest` | تشغيل **نفس pipeline النصفي** على ملف جديد |
+| POST | `/indexes` | إنشاء الفهارس |
+| GET | `/queries` / `/queries/{name}` | قائمة/تشغيل الاستعلامات |
+| GET | `/aggregations` / `/aggregations/{name}` | قائمة/تشغيل التقارير |
+| POST | `/refresh-mv` | تحديث العروض (تزايدي/كامل) |
+| GET | `/jobs` | قائمة المهام |
+| POST | `/jobs/{name}/run` | تشغيل مهمة |
+
+## 6) الإعداد
+انسخ `.env.example` إلى `.env` وعدّل ما يلزم — بدون أي بيانات حساسة.
